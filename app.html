@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Data Association nomination workspace for juniors, verified seniors, and admins." />
+  <meta name="theme-color" content="#4338ca" />
+  <title>Workspace — Data Association</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("da_theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="app">
+  <div id="demo-banner-root"></div>
+
+  <div class="app-shell">
+    <button class="sidebar-overlay" id="sidebar-overlay" type="button" data-action="close-sidebar" aria-label="Close navigation" tabindex="-1"></button>
+
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" id="side-brand-mark"><i data-lucide="network" class="icon"></i></span>
+          <span class="brand-text"><strong id="side-brand-name">Data Association</strong><span id="side-brand-sub">Nomination Portal</span></span>
+        </a>
+        <button class="btn btn-ghost btn-icon menu-btn" type="button" data-action="close-sidebar" aria-label="Close navigation">
+          <i data-lucide="x" class="icon"></i>
+        </button>
+      </div>
+      <nav class="side-nav" id="side-nav"></nav>
+      <div class="sidebar-foot" id="sidebar-foot"></div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="btn btn-secondary btn-icon menu-btn" type="button" data-action="open-sidebar" aria-label="Open navigation">
+          <i data-lucide="menu" class="icon"></i>
+        </button>
+        <div class="topbar-title">
+          <h1 id="topbar-title">Workspace</h1>
+          <span id="topbar-subtitle">Data Association</span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost btn-sm hide-sm" href="index.html" title="Public site"><i data-lucide="home" class="icon icon-sm"></i> <span class="hide-sm">Public site</span></a>
+          <button class="btn btn-ghost btn-icon" type="button" data-action="toggle-theme" aria-label="Toggle dark or light mode" title="Toggle theme">
+            <i data-lucide="moon" class="icon" id="theme-icon"></i>
+          </button>
+          <div id="topbar-user"></div>
+        </div>
+      </header>
+
+      <main class="view" id="view" tabindex="-1">
+        <div class="card card-pad loading-block"><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="drawer-root" class="drawer-root" hidden></div>
+  <div id="modal-root" class="modal-root" hidden></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <section id="print-report" class="print-report" aria-hidden="true"></section>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

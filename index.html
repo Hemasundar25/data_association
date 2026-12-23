@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Data Association Core Team Nomination & Selection Portal. Apply as a junior or verify as a senior to nominate and endorse." />
+  <meta name="theme-color" content="#4338ca" />
+  <title>Data Association — Core Team Nomination Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("da_theme");
+        if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-page="index">
+  <div id="demo-banner-root"></div>
+
+  <header class="landing-header">
+    <div class="container landing-nav">
+      <a class="brand" href="index.html" aria-label="Data Association home">
+        <span class="brand-mark" id="brand-mark"><i data-lucide="network" class="icon"></i></span>
+        <span class="brand-text">
+          <strong id="brand-name">Data Association</strong>
+          <span id="brand-cycle">Core Team · 2026–27</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#open-roles" class="hide-sm">Open Roles</a>
+        <a href="#final-team" class="hide-sm hidden" id="results-nav-link">Final Team</a>
+        <button class="btn btn-ghost btn-icon" type="button" data-action="toggle-theme" aria-label="Toggle dark or light mode" title="Toggle theme">
+          <i data-lucide="moon" class="icon" id="theme-icon"></i>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="app.html#/admin"><i data-lucide="shield-check" class="icon icon-sm"></i> Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="landing-main">
+    <section class="landing-hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><i data-lucide="sparkles" class="icon icon-sm"></i> <span id="hero-eyebrow">Core Team Selections · 2026–27</span></span>
+          <h1 id="hero-title">Build the team that leads <span class="grad">Data Association</span>.</h1>
+          <p class="lede" id="hero-subtitle">Nominations are open for the Core Team. Step up as a junior, or verify as a senior to nominate and endorse the best candidates.</p>
+          <p class="tagline" id="hero-tagline">Lead the next chapter of Data Association.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" id="cta-apply" href="app.html#/apply">
+              <i data-lucide="user-plus" class="icon"></i> <span>Apply as Junior</span>
+            </a>
+            <a class="btn btn-secondary btn-lg" id="cta-senior" href="app.html#/senior">
+              <i data-lucide="key-round" class="icon"></i> <span>Senior Portal · Enter PIN</span>
+            </a>
+          </div>
+          <div class="hero-note">
+            <span><i data-lucide="shield-check" class="icon icon-sm"></i> Private applications</span>
+            <span><i data-lucide="lock" class="icon icon-sm"></i> PIN-protected senior voting</span>
+            <span><i data-lucide="wallet" class="icon icon-sm"></i> No login needed for juniors</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Portal overview">
+          <div class="hero-panel-head">
+            <span>Selection cycle</span>
+            <span class="badge badge-cyan" id="hero-window-badge">Nominations open</span>
+          </div>
+          <h3 id="hero-panel-title">Data Association Core Team</h3>
+          <p id="hero-panel-subtitle">One portal for junior self-nominations, senior endorsements, and the final selected team.</p>
+          <div class="hero-stats">
+            <div class="stat-tile"><strong id="stat-open-roles">—</strong><span>Open roles</span></div>
+            <div class="stat-tile"><strong id="stat-total-seats">—</strong><span>Seats available</span></div>
+          </div>
+          <div class="hero-steps">
+            <div class="hero-step"><b>1</b><span>Juniors submit a quick self-nomination. Only name and roll number are required.</span></div>
+            <div class="hero-step"><b>2</b><span>Verified seniors nominate juniors and endorse candidates they support.</span></div>
+            <div class="hero-step"><b>3</b><span>Admin reviews the live tally and publishes the final team here.</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="open-roles" aria-labelledby="open-roles-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Open positions</div>
+            <h2 id="open-roles-title">Roles you can apply for</h2>
+            <p id="roles-intro">Explore the open Core Team roles. Each role lists its seats, description, and eligibility.</p>
+          </div>
+          <a class="btn btn-secondary" href="app.html#/apply"><i data-lucide="arrow-right" class="icon"></i> Start application</a>
+        </div>
+        <div class="roles-grid" id="open-roles-grid" aria-live="polite">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hidden" id="final-team" aria-labelledby="final-team-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Final results</div>
+            <h2 id="final-team-title">Selected Core Team</h2>
+            <p id="final-team-intro">Congratulations to the selected leads for this cycle.</p>
+          </div>
+          <span class="badge badge-green"><i data-lucide="award" class="icon"></i> Officially published</span>
+        </div>
+        <div class="team-grid" id="final-team-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="brand-mark" id="foot-brand-mark"><i data-lucide="network" class="icon"></i></span>
+          <span class="brand-text"><strong id="foot-brand-name">Data Association</strong><span id="foot-brand-cycle">Core Team · 2026–27</span></span>
+        </a>
+        <p class="mt-2" id="foot-tagline">Lead the next chapter of Data Association.</p>
+      </div>
+      <div class="foot-links">
+        <a href="#open-roles">Open Roles</a>
+        <a href="app.html#/apply">Junior Apply</a>
+        <a href="app.html#/senior">Senior Portal</a>
+        <a href="app.html#/admin">Admin Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

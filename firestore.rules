@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Replace REPLACE_WITH_ADMIN_EMAIL with the SAME first admin email
+    // that is listed in BOOTSTRAP_ADMIN_EMAILS in firebase-config.js.
+    function isAdmin() {
+      return isVerifiedEmail()
+        && (
+          userEmail() == 'REPLACE_WITH_ADMIN_EMAIL'
+          || exists(/databases/$(database)/documents/admins/$(userEmail()))
+        );
+    }
+
+    // A verified senior has a session document and a currently active PIN hash.
+    function isSenior() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/seniorSessions/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/pinHashes/$(get(/databases/$(database)/documents/seniorSessions/$(request.auth.uid)).data.pinHash))
+        && get(/databases/$(database)/documents/pinHashes/$(get(/databases/$(database)/documents/seniorSessions/$(request.auth.uid)).data.pinHash)).data.active == true;
+    }
+
+    function juniorWindowOpen() {
+      return exists(/databases/$(database)/documents/settings/general)
+        && get(/databases/$(database)/documents/settings/general).data.juniorSelfNominationOpen == true;
+    }
+
+    function seniorWindowOpen() {
+      return exists(/databases/$(database)/documents/settings/general)
+        && get(/databases/$(database)/documents/settings/general).data.seniorNominationOpen == true;
+    }
+
+    function validNomination(data) {
+      return data.roleId is string
+        && data.roleId.size() > 0
+        && data.roleId.size() <= 80
+        && data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 120
+        && data.rollNoNormalized is string
+        && data.rollNoNormalized.size() >= 2
+        && data.rollNoNormalized.size() <= 40
+        && data.rollNoDisplay is string
+        && data.rollNoDisplay.size() <= 60
+        && data.createdByUid is string
+        && data.createdByUid == request.auth.uid
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 1000))
+        && (!('bonusAnswer' in data) || (data.bonusAnswer is string && data.bonusAnswer.size() <= 1000))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5));
+    }
+
+    function validEndorsement(data) {
+      return data.roleId is string
+        && data.roleId.size() > 0
+        && data.roleId.size() <= 80
+        && data.rollNoNormalized is string
+        && data.rollNoNormalized.size() >= 2
+        && data.rollNoNormalized.size() <= 40
+        && data.seniorKey is string
+        && data.seniorKey.size() > 0
+        && data.seniorKey.size() <= 120
+        && data.seniorName is string
+        && data.seniorName.size() > 0
+        && data.seniorName.size() <= 120
+        && data.createdByUid is string
+        && data.createdByUid == request.auth.uid
+        && (!('remark' in data) || (data.remark is string && data.remark.size() <= 600))
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5));
+    }
+
+    // ---------- Public settings and roles ----------
+    match /settings/general {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /roles/{roleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /publicSummary/published {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Admin-only collections ----------
+    match /admins/{email} {
+      allow read, write: if isAdmin();
+    }
+
+    match /adminPinRecords/{hash} {
+      allow read, write: if isAdmin();
+    }
+
+    match /adminPrivateNotes/{noteId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------- PIN hashes: get by hash only, never list ----------
+    match /pinHashes/{hash} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Senior sessions ----------
+    match /seniorSessions/{uid} {
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.pinHash is string
+        && request.resource.data.pinHash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.seniorKey is string
+        && request.resource.data.seniorKey.size() > 0
+        && request.resource.data.seniorKey.size() <= 120
+        && request.resource.data.seniorName is string
+        && request.resource.data.seniorName.size() > 0
+        && request.resource.data.seniorName.size() <= 120
+        && exists(/databases/$(database)/documents/pinHashes/$(request.resource.data.pinHash))
+        && get(/databases/$(database)/documents/pinHashes/$(request.resource.data.pinHash)).data.active == true;
+
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // ---------- Nominations ----------
+    match /nominations/{nomId} {
+      allow read: if isAdmin() || isSenior();
+
+      allow create: if isSignedIn()
+        && validNomination(request.resource.data)
+        && (
+          (
+            request.resource.data.source == 'junior_self'
+            && juniorWindowOpen()
+            && request.resource.data.nominatorName == ''
+            && request.resource.data.seniorKey == ''
+          )
+          || (
+            request.resource.data.source == 'senior_nom'
+            && isSenior()
+            && seniorWindowOpen()
+          )
+        );
+
+      allow update: if isAdmin()
+        || (
+          isSenior()
+          && seniorWindowOpen()
+          && resource.data.source == 'senior_nom'
+          && resource.data.createdByUid == request.auth.uid
+          && request.resource.data.createdByUid == resource.data.createdByUid
+          && request.resource.data.source == resource.data.source
+          && request.resource.data.roleId == resource.data.roleId
+          && request.resource.data.rollNoNormalized == resource.data.rollNoNormalized
+          && validNomination(request.resource.data)
+        );
+
+      allow delete: if isAdmin()
+        || (
+          isSenior()
+          && seniorWindowOpen()
+          && resource.data.source == 'senior_nom'
+          && resource.data.createdByUid == request.auth.uid
+        );
+    }
+
+    // ---------- Endorsements ----------
+    match /endorsements/{endId} {
+      allow read: if isAdmin() || isSenior();
+
+      allow create, update: if isSenior()
+        && seniorWindowOpen()
+        && validEndorsement(request.resource.data);
+
+      allow delete: if isAdmin()
+        || (
+          isSenior()
+          && seniorWindowOpen()
+          && resource.data.createdByUid == request.auth.uid
+        );
+    }
+
+    // ---------- Selections: Admin writes, Admin + Seniors read ----------
+    match /selections/{selId} {
+      allow read: if isAdmin() || isSenior();
+      allow write: if isAdmin();
+    }
+  }
+}
